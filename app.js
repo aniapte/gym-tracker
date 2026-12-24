@@ -2,6 +2,8 @@
 // Gym Tracker: vanilla JS, no build step. All data lives in this browser (localStorage, one JSON blob).
 (function () {
   const VERSION = '1.0.0';
+  // First 6 characters of the GitHub commit this page was built from (see version.js).
+  const BUILD = /^[0-9a-f]{6}$/.test(window.GT_COMMIT || '') ? window.GT_COMMIT : 'local';
   const KEY = 'gymtracker.data.v1';
   const UIKEY = 'gymtracker.ui.v1';
   const THEMEKEY = 'gymtracker.theme';
@@ -289,7 +291,7 @@
     h += `<label class="fld">Rep buttons (numbers, comma separated)<input id="s-reps" type="text" inputmode="numeric" value="${esc(st.reps.join(', '))}"></label>`;
     h += `<label class="fld">Default info link ({name} becomes the exercise name)<input id="s-link" type="url" value="${esc(st.link)}"></label>`;
     h += '<div class="sec">Danger</div><button class="btn dng" data-act="erase">Erase all data\u2026</button>';
-    h += `<div class="mut pad">Gym Tracker v${VERSION}. Data lives only in this browser. Use Share file to keep a copy (for example in WhatsApp).</div>`;
+    h += `<div class="mut pad">Gym Tracker v${VERSION} \u00b7 build <b class="mono">${BUILD}</b>. Data lives only in this browser. Use Share file to keep a copy (for example in WhatsApp).</div>`;
     view.innerHTML = h;
     if (navigator.storage && navigator.storage.persisted) {
       navigator.storage.persisted().then(p => {

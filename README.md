@@ -46,4 +46,7 @@ python3 -m http.server 8000
 
 Push to a public repo, then Settings, Pages, Deploy from branch `main`, folder `/ (root)`.
 Open the page in Chrome on the phone, then menu, **Add to Home screen** (or Install app).
+The Data tab footer shows `build abc123`, the first 6 characters of the commit GitHub built
+(`version.js` is filled in by Jekyll). Compare it with `git log` to see if the phone has the latest.
+After a push, allow 1 to 2 minutes for the build; a reload then picks up the change.
 Paths are relative, so it works under `/<repo-name>/`.
