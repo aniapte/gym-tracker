@@ -27,7 +27,7 @@ Import merges. Sets already present are skipped, nothing is deleted.
 ```json
 {
   "app": "gym-tracker", "v": 1, "exportedAt": "2026-12-24T09:00:00.000Z",
-  "settings": { "step": 2.5, "reps": [5, 8, 10, 12], "link": "https://...{name}" },
+  "settings": { "step": 2, "reps": [5, 8, 10, 12], "link": "https://...{name}" },
   "exercises": [ { "id": "k3j2", "name": "Bench press", "url": "", "archived": false, "created": 1766000000000 } ],
   "sets": [ { "id": "k3j9a", "ex": "k3j2", "d": "2026-12-24", "t": 1766000000000, "w": 60, "r": 8, "n": "" } ]
 }

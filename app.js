@@ -9,6 +9,8 @@
   const THEMEKEY = 'gymtracker.theme';
   const EXPKEY = 'gymtracker.lastExport';
   const DEFAULT_LINK = 'https://www.google.com/search?q=site%3Aexrx.net+{name}';
+  const STEPS = [0.5, 1, 2, 5];   // weight step choices (kg) for the - and + buttons
+  const DEFAULT_STEP = 2;
   const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -31,14 +33,14 @@
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 
   // ---------- data ----------
-  const defaults = () => ({ v: 1, settings: { step: 2.5, reps: [5, 8, 10, 12], link: DEFAULT_LINK }, exercises: [], sets: [] });
+  const defaults = () => ({ v: 1, settings: { step: DEFAULT_STEP, reps: [5, 8, 10, 12], link: DEFAULT_LINK }, exercises: [], sets: [] });
   let loadWarn = '';
 
   function normalize(d) {
     const out = defaults();
     d = d && typeof d === 'object' ? d : {};
     const s = d.settings || {};
-    if (Number(s.step) > 0) out.settings.step = Number(s.step);
+    if (STEPS.includes(Number(s.step))) out.settings.step = Number(s.step);   // older saves with 2.5 fall back to the default
     if (Array.isArray(s.reps)) {
       const reps = s.reps.map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 1000).slice(0, 8);
       if (reps.length) out.settings.reps = reps;
@@ -287,7 +289,7 @@
     h += `<div class="mut pad">${data.sets.length} sets \u00b7 ${data.exercises.length} exercises \u00b7 ${(bytes / 1024).toFixed(1)} KB \u00b7 last backup: ${esc(ago)}</div><div class="mut pad" id="persist"></div>`;
     if (deferredInstall) h += `<button class="btn" data-act="install" style="margin:4px 0">Install app on this device</button>`;
     h += '<div class="sec">Settings (saved as you change them)</div>';
-    h += `<label class="fld">Weight step (kg)<select id="s-step">${[0.5, 1, 1.25, 2.5, 5].map(v => `<option value="${v}"${v === st.step ? ' selected' : ''}>${v}</option>`).join('')}${[0.5, 1, 1.25, 2.5, 5].includes(st.step) ? '' : `<option value="${st.step}" selected>${st.step}</option>`}</select></label>`;
+    h += `<label class="fld">Weight step (kg)<select id="s-step">${STEPS.map(v => `<option value="${v}"${v === st.step ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`;
     h += `<label class="fld">Rep buttons (numbers, comma separated)<input id="s-reps" type="text" inputmode="numeric" value="${esc(st.reps.join(', '))}"></label>`;
     h += `<label class="fld">Default info link ({name} becomes the exercise name)<input id="s-link" type="url" value="${esc(st.link)}"></label>`;
     h += '<div class="sec">Danger</div><button class="btn dng" data-act="erase">Erase all data\u2026</button>';
@@ -547,7 +549,7 @@
   document.addEventListener('change', ev => {
     const id = ev.target.id;
     if (id === 'file' && ev.target.files && ev.target.files[0]) { doImport(ev.target.files[0]); return; }
-    if (id === 's-step') { data.settings.step = Number(ev.target.value) || 2.5; save(); }
+    if (id === 's-step') { data.settings.step = STEPS.includes(Number(ev.target.value)) ? Number(ev.target.value) : DEFAULT_STEP; save(); }
     else if (id === 's-reps') {
       const reps = ev.target.value.split(/[\s,;]+/).map(Number).filter(n => Number.isInteger(n) && n > 0 && n < 1000).slice(0, 8);
       if (!reps.length) { toast('Use numbers like 5, 8, 10, 12'); ev.target.value = data.settings.reps.join(', '); return; }
