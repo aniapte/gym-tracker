@@ -290,6 +290,7 @@
     h += `<div class="grid"><button class="btn pri" data-act="share">Share file\u2026</button><button class="btn" data-act="dljson">Download JSON</button><button class="btn" data-act="dlcsv">Download CSV</button><button class="btn" data-act="import">Import file\u2026</button></div><input type="file" id="file" hidden>`;
     h += `<div class="mut pad">${data.sets.length} sets \u00b7 ${data.exercises.length} exercises \u00b7 ${(bytes / 1024).toFixed(1)} KB \u00b7 last backup: ${esc(ago)}</div><div class="mut pad" id="persist"></div>`;
     if (deferredInstall) h += `<button class="btn" data-act="install" style="margin:4px 0">Install app on this device</button>`;
+    h += `<button class="btn" data-act="update" style="margin:4px 0">Check for update</button>`;
     h += '<div class="sec">Settings (saved as you change them)</div>';
     h += `<label class="fld">Weight step (kg)<select id="s-step">${STEPS.map(v => `<option value="${v}"${v === st.step ? ' selected' : ''}>${v}</option>`).join('')}</select></label>`;
     h += `<label class="fld">Rep buttons (numbers, comma separated)<input id="s-reps" type="text" inputmode="numeric" value="${esc(st.reps.join(', '))}"></label>`;
@@ -554,6 +555,7 @@
       case 'dlcsv': download(new Blob([toCsv()], { type: 'text/csv' }), fileName('csv')); toast('CSV downloaded'); break;
       case 'import': { const f = $('#file'); if (f) { f.value = ''; f.click(); } break; }
       case 'install': if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; } break;
+      case 'update': checkUpdate(true); break;
       case 'erase':
         modal('Erase all data', '<p>This deletes every exercise and set stored in this browser. It cannot be undone. Share a backup file first if you may want it back.</p>', [
           { label: 'Erase all', cls: 'dng', fn: () => { data = defaults(); ui.sel = ''; curW = null; save(); render(); toast('All data erased'); } },
@@ -606,6 +608,36 @@
     if (m) m.setAttribute('content', t === 'dark' ? '#1e1e1e' : '#f3f3f3');
   }
 
+  // ---------- updates ----------
+  // The server's version.js says which commit is live. If it differs from the build this page
+  // runs, reload once (data is saved on every action, so nothing is lost). A reload is tried
+  // only once per target commit, so a stuck cache can never cause a reload loop.
+  let lastCheck = 0;
+  async function checkUpdate(manual) {
+    if (!/^https?:$/.test(location.protocol)) { if (manual) toast('Not available here'); return; }
+    if (!manual && Date.now() - lastCheck < 60000) return;
+    lastCheck = Date.now();
+    try {
+      if (manual) toast('Checking\u2026');
+      if ('serviceWorker' in navigator) { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update().catch(() => {}); }
+      const txt = await (await fetch('version.js', { cache: 'no-store' })).text();
+      const m = /GT_COMMIT\s*=\s*"([0-9a-f]{6})"/.exec(txt);
+      if (!m) { if (manual) toast('Cannot read the live version'); return; }
+      if (m[1] === BUILD) { if (manual) toast('Up to date (build ' + BUILD + ')'); return; }
+      if (sessionStorage.getItem('gt.reloadedFor') === m[1]) { if (manual) toast('New build ' + m[1] + ' is live but this page is stale. Close the app fully and reopen.'); return; }
+      sessionStorage.setItem('gt.reloadedFor', m[1]);
+      toast('Updating to build ' + m[1] + '\u2026');
+      setTimeout(() => location.reload(), 600);
+    } catch (e) { if (manual) toast('Check failed. Are you offline?'); }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(false); });
+  // A new service worker taking over means new files: reload once (not on the very first install).
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    const hadController = !!navigator.serviceWorker.controller;
+    let swReloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !swReloaded) { swReloaded = true; location.reload(); } });
+  }
+
   window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); deferredInstall = ev; if (ui.tab === 'data') rData(); });
 
   // ---------- start ----------
@@ -614,4 +646,5 @@
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   window.__gt = { normalize, mergeData, toCsv, get data() { return data; } };   // used by tests
   render();
+  checkUpdate(false);
 })();
