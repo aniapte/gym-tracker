@@ -2,6 +2,7 @@
 // Gym Tracker: vanilla JS, no build step. All data lives in this browser (localStorage, one JSON blob).
 (function () {
   const VERSION = '1.0.0';
+  const APP_SRC = ((document.currentScript && document.currentScript.src) || 'unknown').split('/').pop();   // e.g. app.js?v=bd6883
   // First 6 characters of the GitHub commit this page was built from (see version.js).
   const BUILD = /^[0-9a-f]{6}$/.test(window.GT_COMMIT || '') ? window.GT_COMMIT : 'local';
   const BUILD_FULL = /^[0-9a-f]{40}$/.test(window.GT_COMMIT_FULL || '') ? window.GT_COMMIT_FULL : '';
@@ -444,6 +445,7 @@
     // Debug lines: shown in a dialog if sharing does not work, so the reason is visible.
     const dbg = [
       'build: ' + BUILD,
+      'app.js address: ' + APP_SRC,
       'secure context: ' + window.isSecureContext,
       'navigator.share: ' + (typeof navigator.share),
       'navigator.canShare: ' + (typeof navigator.canShare),
