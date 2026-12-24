@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gym Tracker</title>
+<meta name="theme-color" content="#f3f3f3">
+<meta name="description" content="Log gym sets with as few taps as possible. Data stays on your phone.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem('gymtracker.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<header>
+  <div class="ttl mono">GYM</div>
+  <div class="today mono" id="today"></div>
+  <button class="ib" id="themebtn" data-act="theme" aria-label="Toggle light/dark theme" title="Theme">&#9680;</button>
+</header>
+<button id="banner" data-act="gotodata" hidden></button>
+<main id="view"></main>
+<div id="toast" hidden><span id="tmsg"></span><button id="tundo" hidden>Undo</button></div>
+<nav>
+  <button data-tab="log">Log</button>
+  <button data-tab="hist">History</button>
+  <button data-tab="ex">Exercises</button>
+  <button data-tab="data">Data</button>
+</nav>
+<noscript><p style="padding:12px">This app needs JavaScript.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
