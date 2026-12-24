@@ -4,6 +4,8 @@
   const VERSION = '1.0.0';
   // First 6 characters of the GitHub commit this page was built from (see version.js).
   const BUILD = /^[0-9a-f]{6}$/.test(window.GT_COMMIT || '') ? window.GT_COMMIT : 'local';
+  const BUILD_FULL = /^[0-9a-f]{40}$/.test(window.GT_COMMIT_FULL || '') ? window.GT_COMMIT_FULL : '';
+  const COMMITS_URL = 'https://github.com/aniapte/gym-tracker/commits/' + (BUILD_FULL || 'main');
   const KEY = 'gymtracker.data.v1';
   const UIKEY = 'gymtracker.ui.v1';
   const THEMEKEY = 'gymtracker.theme';
@@ -293,7 +295,7 @@
     h += `<label class="fld">Rep buttons (numbers, comma separated)<input id="s-reps" type="text" inputmode="numeric" value="${esc(st.reps.join(', '))}"></label>`;
     h += `<label class="fld">Default info link ({name} becomes the exercise name)<input id="s-link" type="url" value="${esc(st.link)}"></label>`;
     h += '<div class="sec">Danger</div><button class="btn dng" data-act="erase">Erase all data\u2026</button>';
-    h += `<div class="mut pad">Gym Tracker v${VERSION} \u00b7 build <b class="mono">${BUILD}</b>. Data lives only in this browser. Use Share file to keep a copy (for example in WhatsApp).</div>`;
+    h += `<div class="mut pad">Gym Tracker v${VERSION} \u00b7 build <a class="mono" href="${COMMITS_URL}" target="_blank" rel="noopener">${BUILD}</a>. Data lives only in this browser. Use Share file to keep a copy (for example in WhatsApp).</div>`;
     view.innerHTML = h;
     if (navigator.storage && navigator.storage.persisted) {
       navigator.storage.persisted().then(p => {
@@ -437,17 +439,39 @@
       new File([text], fileName('json'), { type: 'application/json' }),
       new File([text], fileName('json') + '.txt', { type: 'text/plain' }),
     ];
+    // Debug lines: shown in a dialog if sharing does not work, so the reason is visible.
+    const dbg = [
+      'build: ' + BUILD,
+      'secure context: ' + window.isSecureContext,
+      'navigator.share: ' + (typeof navigator.share),
+      'navigator.canShare: ' + (typeof navigator.canShare),
+      'installed app: ' + (matchMedia('(display-mode: standalone)').matches),
+      'user agent: ' + navigator.userAgent,
+    ];
     try {
       for (const f of tries) {
-        if (navigator.canShare && navigator.canShare({ files: [f] })) {
-          await navigator.share({ files: [f], title: 'Gym Tracker backup' });
-          markExported(); toast('Shared');
-          return;
+        let can = 'n/a';
+        try { can = navigator.canShare ? String(navigator.canShare({ files: [f] })) : 'no canShare'; } catch (e) { can = 'threw ' + e.name + ': ' + e.message; }
+        dbg.push('canShare(' + f.name.split('.').slice(1).join('.') + ', ' + f.type + '): ' + can);
+        if (can === 'true') {
+          try {
+            await navigator.share({ files: [f], title: 'Gym Tracker backup' });
+            markExported(); toast('Shared');
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;   // you closed the share sheet
+            dbg.push('share() failed: ' + (e && e.name) + ': ' + (e && e.message));
+          }
         }
       }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
+    } catch (e) { dbg.push('unexpected: ' + (e && e.name) + ': ' + (e && e.message)); }
     download(new Blob([text], { type: 'application/json' }), fileName('json'));
-    markExported(); toast('Sharing is not available here. File downloaded instead.');
+    markExported(); toast('File downloaded instead');
+    const report = dbg.join('\n');
+    modal('Sharing did not work', `<p>The file was downloaded instead. This is the reason:</p><pre class="mono dbg">${esc(report)}</pre>`, [
+      { label: 'Copy report', fn: () => { try { navigator.clipboard.writeText(report); toast('Report copied'); } catch (e) { toast('Copy failed'); } return false; } },
+      { label: 'Close', cls: 'pri' },
+    ]);
   }
 
   // Merge incoming data into cur. Same set id = same set (skipped). Exercises match by id, then by name.

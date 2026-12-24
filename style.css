@@ -158,3 +158,6 @@ nav button.on { color: var(--acc); border-top-color: var(--acc); background: var
 }
 #toast[hidden], #banner[hidden], #tundo[hidden] { display: none; }
 #tundo { background: none; border: 0; color: #4ec9b0; font-weight: 700; padding: 6px 4px; min-height: 32px; font-size: 14px; }
+
+/* share debug report */
+.dbg { font-size: 11px; line-height: 1.4; white-space: pre-wrap; word-break: break-all; background: var(--bg2, rgba(128,128,128,.12)); padding: 8px; border-radius: 4px; margin: 6px 0 0; max-height: 40vh; overflow: auto; user-select: text; }
