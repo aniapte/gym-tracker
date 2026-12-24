@@ -17,7 +17,10 @@ Vanilla HTML, CSS and JS. No build step, no server, no account.
 
 In the browser on the phone (`localStorage`, one JSON blob). It never leaves the phone unless you share it.
 Clearing site data in Chrome erases it, so use **Data, Share file** now and then
-(it offers WhatsApp and other apps). The banner at the top nags after 7 days without a backup.
+(it offers WhatsApp and other apps). The shared file is named like `gym-tracker-2026-12-24.json.txt`:
+Android Chrome refuses to share `.json` files, but the content is the same JSON. If sharing fails
+anyway, the app downloads a real `.json` file and shows a debug report.
+The banner at the top nags after 7 days without a backup.
 
 To view the data on a laptop: open the same page there, then **Data, Import file** and pick the shared file.
 Import merges. Sets already present are skipped, nothing is deleted.

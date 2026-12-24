@@ -436,10 +436,11 @@
 
   async function share() {
     const text = JSON.stringify(exportObj(), null, 1);
-    const tries = [
-      new File([text], fileName('json'), { type: 'application/json' }),
-      new File([text], fileName('json') + '.txt', { type: 'text/plain' }),
-    ];
+    // Android Chrome refuses to share application/json files ("Permission denied", seen on the
+    // real phone), but accepts plain text. So share the same JSON as a .txt file. Import reads
+    // either. Only ONE attempt is made: a failed share() uses up the tap's permission, so a
+    // second attempt would always fail with "must be handling a user gesture".
+    const tries = [new File([text], fileName('json') + '.txt', { type: 'text/plain' })];
     // Debug lines: shown in a dialog if sharing does not work, so the reason is visible.
     const dbg = [
       'build: ' + BUILD,
